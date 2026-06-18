@@ -1,0 +1,58 @@
+<div class="min-h-screen">
+  <div class="grid min-h-screen lg:grid-cols-[280px_minmax(0,1fr)]">
+    <aside class="min-h-screen border-r border-slate-800 bg-slate-950 p-6 text-white shadow-[0_35px_80px_-40px_rgba(15,23,42,0.85)]">
+      <div class="flex h-full flex-col gap-6">
+        <div class="space-y-4">
+          <app-ui-badge variant="neutral">operaciones</app-ui-badge>
+          <div class="mt-2">
+            <p class="text-xs uppercase tracking-[0.24em] text-slate-400">prueba tecnica csti</p>
+            <h1 class="mt-3 text-3xl font-semibold tracking-tight">consola administrativa</h1>
+            <p class="mt-3 text-sm leading-6 text-slate-300">
+              Gestiona catálogo y accesos a través de la API protegida.
+            </p>
+          </div>
+        </div>
+
+        <nav class="grid gap-2">
+          @for (item of navigationItems; track item.path) {
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="border-sky-400/40 bg-sky-400/15 text-white"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="rounded-2xl border border-transparent px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-white/10 hover:bg-white/5 hover:text-white"
+            >
+              <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-slate-200">
+                  <ng-icon [name]="item.icon" size="20" />
+                </span>
+                <div class="min-w-0">
+                  <span class="block text-[0.7rem] uppercase tracking-[0.2em] text-slate-500">{{ item.eyebrow }}</span>
+                  <span class="mt-1 block">{{ item.label }}</span>
+                </div>
+              </div>
+            </a>
+          }
+        </nav>
+
+        <div class="mt-auto space-y-4 rounded-[1.5rem] border border-white/10 bg-white/5 p-4">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-sm font-medium text-white">{{ authStorage.user()?.email }}</p>
+            <app-ui-badge variant="success">activo</app-ui-badge>
+          </div>
+          <button
+            type="button"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm font-medium text-white transition hover:bg-white/10"
+            (click)="logout()"
+          >
+            <ng-icon name="heroArrowLeftOnRectangle" size="18" />
+            cerrar sesión
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="min-w-0 px-4 py-4 sm:px-6 lg:px-8">
+      <router-outlet />
+    </main>
+  </div>
+</div>

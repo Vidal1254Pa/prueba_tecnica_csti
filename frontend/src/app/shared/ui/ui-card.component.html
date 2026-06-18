@@ -1,0 +1,16 @@
+    <section class="rounded-[1.5rem] border border-slate-200/70 bg-white/85 p-6 shadow-[0_20px_60px_-30px_rgba(15,23,42,0.35)] backdrop-blur">
+      @if (eyebrow()) {
+        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">{{ eyebrow() }}</p>
+      }
+      @if (title()) {
+        <h2 class="mt-2 text-xl font-semibold text-slate-900">{{ title() }}</h2>
+      }
+      @if (description()) {
+        <p class="mt-2 text-sm leading-6 text-slate-600">{{ description() }}</p>
+      }
+
+      <div class="mt-5">
+        <ng-content />
+      </div>
+    </section>
+  

@@ -1,0 +1,59 @@
+<div class="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
+  <div
+    class="mx-auto grid items-center min-h-[calc(100vh-3rem)] max-w-lg gap-6"
+  >
+    <app-ui-card
+      eyebrow="autenticación"
+      title="iniciar sesión"
+      description="Usa la cuenta administrativa sembrada para entrar al panel de gestión."
+    >
+      <form class="space-y-4" (ngSubmit)="login()">
+        <label class="block space-y-2">
+          <span class="text-sm font-medium text-slate-700">correo</span>
+          <input
+            name="email"
+            [(ngModel)]="email"
+            type="email"
+            autocomplete="username"
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 focus:bg-white"
+          />
+        </label>
+
+        <label class="block space-y-2">
+          <span class="text-sm font-medium text-slate-700">contraseña</span>
+          <input
+            name="password"
+            [(ngModel)]="password"
+            type="password"
+            autocomplete="current-password"
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 focus:bg-white"
+          />
+        </label>
+
+        <button
+          type="submit"
+          class="inline-flex w-full items-center justify-center rounded-2xl bg-slate-950 px-4 py-3 font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          [disabled]="loginMutation.isPending()"
+        >
+          {{ loginMutation.isPending() ? "ingresando..." : "iniciar sesión" }}
+        </button>
+      </form>
+
+      <div
+        class="mt-5 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-600"
+      >
+        <p class="font-medium text-slate-800">credenciales iniciales</p>
+        <p>{{ demoCredentials.email }}</p>
+        <p>{{ demoCredentials.password }}</p>
+      </div>
+
+      @if (errorMessage()) {
+        <p
+          class="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        >
+          {{ errorMessage() }}
+        </p>
+      }
+    </app-ui-card>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+# Build artifacts
+bin/
+obj/
+Debug/
+Release/
+
+# Publish output
+publish/
+artifacts/
+
+# User-specific files
+*.rsuser
+*.user
+*.suo
+
+# Test / coverage
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# Logs
+logs/
+*.log
+
+# Local database files
+*.mdf
+*.ldf
+*.ndf
+*.db
+*.db-shm
+*.db-wal
+
+# ASP.NET / tooling
+Properties/ServiceDependencies/
+Properties/serviceDependencies*.json
+
+# EF Core local bundles
+efbundle*

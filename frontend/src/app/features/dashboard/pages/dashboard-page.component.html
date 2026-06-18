@@ -1,0 +1,208 @@
+<app-shell>
+  <header class="relative overflow-hidden rounded-[2rem] border border-white/60 bg-slate-950 px-6 py-8 text-white shadow-[0_35px_80px_-40px_rgba(15,23,42,0.85)] sm:px-8">
+    <div class="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.45),_transparent_48%)]"></div>
+    <div class="relative grid gap-8 lg:grid-cols-[1.4fr_0.8fr]">
+      <div class="space-y-4">
+        <app-ui-badge variant="neutral">Angular + .NET 8</app-ui-badge>
+        <div class="max-w-2xl space-y-3">
+          <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
+            Base técnica con DDD, CQRS, JWT, EF Core y consultas paginadas.
+          </h1>
+          <p class="max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
+            El frontend consume el backend real con interceptor base, token bearer y TanStack Query para caché, carga y paginación.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+        <app-ui-stat-card label="Backend" value=".NET 8" detail="Serilog + SQL Server + Swagger"></app-ui-stat-card>
+        <app-ui-stat-card label="Frontend" value="Angular 19" detail="Tailwind + Query + arquitectura modular"></app-ui-stat-card>
+        <app-ui-stat-card label="Acceso demo" value="admin" detail="Credenciales sembradas desde EF Core"></app-ui-stat-card>
+      </div>
+    </div>
+  </header>
+
+  <section class="mt-8 grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+    <app-ui-card
+      eyebrow="Autenticación"
+      title="Ingreso al sistema"
+      description="Haz login con JWT para desbloquear la consulta protegida de productos."
+    >
+      <form class="space-y-4" (ngSubmit)="login()">
+        <label class="block space-y-2">
+          <span class="text-sm font-medium text-slate-700">Correo</span>
+          <input
+            name="email"
+            [(ngModel)]="email"
+            type="email"
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 focus:bg-white"
+            placeholder="admin@csti.local"
+          />
+        </label>
+
+        <label class="block space-y-2">
+          <span class="text-sm font-medium text-slate-700">Contraseña</span>
+          <input
+            name="password"
+            [(ngModel)]="password"
+            type="password"
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 focus:bg-white"
+            placeholder="Admin123*"
+          />
+        </label>
+
+        <button
+          type="submit"
+          class="inline-flex w-full items-center justify-center rounded-2xl bg-slate-950 px-4 py-3 font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          [disabled]="loginMutation.isPending()"
+        >
+          {{ loginMutation.isPending() ? 'Ingresando...' : 'Iniciar sesión' }}
+        </button>
+      </form>
+
+      <div class="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+        <p class="font-medium text-slate-800">Credenciales demo</p>
+        <p>{{ demoCredentials.email }}</p>
+        <p>{{ demoCredentials.password }}</p>
+      </div>
+
+      @if (loginError()) {
+        <p class="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {{ loginError() }}
+        </p>
+      }
+
+      @if (authStorage.user(); as user) {
+        <div class="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <p class="font-semibold">{{ user.email }}</p>
+          <p>ID de usuario: {{ user.userId }}</p>
+          <p class="mt-1 text-emerald-700">Expira: {{ user.expiresAtUtc | date: 'short' }}</p>
+        </div>
+
+        <button
+          type="button"
+          class="mt-4 inline-flex w-full items-center justify-center rounded-2xl border border-slate-200 px-4 py-3 font-medium text-slate-700 transition hover:bg-slate-50"
+          (click)="logout()"
+        >
+          Cerrar sesión
+        </button>
+      }
+    </app-ui-card>
+
+    <app-ui-card
+      eyebrow="Inventario"
+      title="Tabla paginada de productos"
+      description="La tabla usa TanStack Query para recuperar datos protegidos del backend y refrescar según filtros."
+    >
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="space-y-2">
+            <span class="text-sm font-medium text-slate-700">Buscar</span>
+            <input
+              [ngModel]="searchTerm()"
+              (ngModelChange)="applySearch($event)"
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 focus:bg-white"
+              placeholder="Nombre, SKU o categoría"
+            />
+          </label>
+
+          <label class="space-y-2">
+            <span class="text-sm font-medium text-slate-700">Registros</span>
+            <select
+              [ngModel]="pageSize()"
+              (ngModelChange)="changePageSize($event)"
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 focus:bg-white"
+            >
+              <option [ngValue]="5">5</option>
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="20">20</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <app-ui-badge [variant]="authStorage.isAuthenticated() ? 'success' : 'warning'">
+            {{ authStorage.isAuthenticated() ? 'Token activo' : 'Requiere login' }}
+          </app-ui-badge>
+          <span class="text-sm text-slate-500">Base URL: {{ apiBaseUrl }}</span>
+        </div>
+      </div>
+
+      @if (!authStorage.isAuthenticated()) {
+        <div class="mt-5 rounded-[1.35rem] border border-slate-200 bg-slate-50 p-8 text-center text-slate-600">
+          Inicia sesión para consultar el endpoint protegido `GET /api/products`.
+        </div>
+      } @else if (productsQuery.isPending()) {
+        <div class="mt-5 rounded-[1.35rem] border border-slate-200 bg-slate-50 p-8 text-center text-slate-600">
+          Cargando productos...
+        </div>
+      } @else if (productsQuery.error()) {
+        <div class="mt-5 rounded-[1.35rem] border border-rose-200 bg-rose-50 p-6 text-rose-700">
+          {{ productsQuery.error()?.message ?? 'No se pudo obtener la lista de productos.' }}
+        </div>
+      } @else {
+        @if (productsQuery.data(); as response) {
+          <div class="mt-5 overflow-hidden rounded-[1.35rem] border border-slate-200">
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-slate-200 text-left">
+                <thead class="bg-slate-50 text-xs uppercase tracking-[0.16em] text-slate-500">
+                  <tr>
+                    <th class="px-5 py-4 font-semibold">Producto</th>
+                    <th class="px-5 py-4 font-semibold">Precio</th>
+                    <th class="px-5 py-4 font-semibold">Estado</th>
+                    <th class="px-5 py-4 font-semibold">Creado por</th>
+                    <th class="px-5 py-4 font-semibold">Creado el</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  @for (product of response.data; track product.id) {
+                    <tr class="hover:bg-slate-50/80">
+                      <td class="px-5 py-4">
+                        <div class="font-medium text-slate-900">{{ product.name }}</div>
+                      </td>
+                      <td class="px-5 py-4 text-sm font-medium text-slate-900">
+                        S/.{{ product.price | number: '1.2-2' }}
+                      </td>
+                      <td class="px-5 py-4">
+                        <app-ui-badge [variant]="product.isActive ? 'success' : 'warning'">
+                          {{ product.isActive ? 'Activo' : 'Inactivo' }}
+                        </app-ui-badge>
+                      </td>
+                      <td class="px-5 py-4 text-sm text-slate-600">{{ product.createdBy }}</td>
+                      <td class="px-5 py-4 text-sm text-slate-600">{{ product.createdAtUtc | date: 'short' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex flex-col gap-4 border-t border-slate-200 bg-slate-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p class="text-sm text-slate-600">
+                Mostrando página {{ response.meta.page }} de {{ response.meta.totalPages }} · {{ response.meta.total }} registros
+              </p>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  [disabled]="!response.meta.hasPreviousPage"
+                  (click)="goToPage(response.meta.page - 1)"
+                >
+                  Anterior
+                </button>
+                <button
+                  type="button"
+                  class="rounded-xl bg-slate-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  [disabled]="!response.meta.hasNextPage"
+                  (click)="goToPage(response.meta.page + 1)"
+                >
+                  Siguiente
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </app-ui-card>
+  </section>
+</app-shell>
